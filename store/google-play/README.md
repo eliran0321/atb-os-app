@@ -12,7 +12,7 @@
   ATB-OS ליד הריפו הזה (או `ATB_OS_DIR`).
   `ATB_OS_URL=https://atb-os.all4fun.co.il node store/google-play/shots.mjs`
 - `data-safety.csv` - הטופס Data safety לייבוא, עם התשובות שב-`forms.md`. נוצר
-  ב-`data-safety.py` מקובץ הדוגמה של גוגל. לא נוסה מול ייבוא אמיתי.
+  ב-`data-safety.py` מקובץ הדוגמה של גוגל. יובא ב-8.12.2026.
 
 הצילומים הם של מסכי הכניסה ועמודי הדוגמה בלבד (`/v?demo=1`, `/e/demo`,
 `/quote/demo`), כך שאין בהם אדם אמיתי. עמודי הדוגמה נפתחים רק למי שמחובר עם

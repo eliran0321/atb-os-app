@@ -28,7 +28,8 @@ export const SHOTS = [
 
 // App content › Sign-in details. גוגל דורשת אנגלית ופרטים שעובדים תמיד. שם המשתמש
 // הוא מספר ההדגמה; הסיסמה היא הקוד מהכרטיס "גישה לבודקי החנויות" (הגדרות › מערכת
-// › כתובת), ובעל החשבון מעתיק אותה בעצמו. הקוד לא נכתב כאן ולא בשום קובץ
+// › כתובת), ובעל החשבון מעתיק אותה בעצמו. הקוד לא נכתב כאן ולא בשום קובץ.
+// השדה של ההוראות בגוגל מקבל עד 500 תווים
 export const SIGN_IN = [
   {
     name: 'Customer area',
@@ -36,7 +37,7 @@ export const SIGN_IN = [
   },
   {
     name: 'Staff area',
-    notes: `On the first screen tap the purple tile on the left ("צוות"). Enter the phone number ${DEMO_PHONE} and the password. The demo staff account has a minimal role with no access to customer or business data, so it shows the personal screens only: home, my tasks, my clock-in badge and profile. Sign out with the sign-out icon in the menu at the top ("התנתקות"). Accounts are not created in the app: staff accounts are opened by the management of the venue, and a customer area exists once the venue issues vouchers to a phone number. Vouchers are redeemed in person at the venue; nothing is sold inside the app.`,
+    notes: `On the first screen tap the purple tile on the left ("צוות"). Enter the phone number ${DEMO_PHONE} and the password. The demo staff account has a minimal role with no access to customer or business data, so it shows the personal screens only: home, my tasks, my clock-in badge and profile. Sign out from the menu at the top ("התנתקות"). Accounts are not created in the app: the venue opens staff accounts and issues vouchers to customers. Nothing is sold inside the app.`,
   },
 ]
 
@@ -46,6 +47,7 @@ const LIMITS = [
   ['תיאור מלא', FULL, 4000],
   ['טקסט חלופי · גרפיקת הכותרת', FEATURE_ALT, 140],
   ...SHOTS.flatMap((s) => [[`טקסט חלופי · ${s.name}`, s.alt, 140]]),
+  ...SIGN_IN.map((s) => [`הוראות לבודק · ${s.name}`, s.notes, 500]),
 ]
 
 /** האורך כמו שגוגל סופרת: תווים, לא בתים. נעצר על חריגה ועל מקף ארוך */
@@ -93,7 +95,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     `שם המשתמש בשתי הכניסות: \`${DEMO_PHONE}\`. הסיסמה: הקוד מהכרטיס "גישה לבודקי החנויות"`,
     'במערכת (הגדרות › מערכת › כתובת). מעתיקים אותו משם ישר לשדה הסיסמה, לא לקובץ.',
     '',
-    ...SIGN_IN.flatMap((s) => [`### ${s.name} · ${[...s.notes].length} תווים`, block(s.notes)]),
+    ...SIGN_IN.flatMap((s) => [`### ${s.name} · ${len[`הוראות לבודק · ${s.name}`]}`, block(s.notes)]),
     '',
   ].join('\n')
   writeFileSync(new URL('./texts.md', import.meta.url), md)

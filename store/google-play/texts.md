@@ -72,11 +72,11 @@ ATB-OS באולינג
 שם המשתמש בשתי הכניסות: `0500000003`. הסיסמה: הקוד מהכרטיס "גישה לבודקי החנויות"
 במערכת (הגדרות › מערכת › כתובת). מעתיקים אותו משם ישר לשדה הסיסמה, לא לקובץ.
 
-### Customer area · 472 תווים
+### Customer area · 472 מתוך 500
 ```
 The interface is in Hebrew (right to left). On the first screen tap the lime tile on the right ("לקוחות"). Enter the phone number 0500000003 and continue, then type the password as the 6-digit one-time code. Real customers receive this code by WhatsApp; the demo number needs no message, and the same code works every time. The demo account shows sample vouchers: tap "הצגת ברקוד" to show the QR code that the front desk scans. Sign out with the "יציאה" button at the top.
 ```
-### Staff area · 604 תווים
+### Staff area · 467 מתוך 500
 ```
-On the first screen tap the purple tile on the left ("צוות"). Enter the phone number 0500000003 and the password. The demo staff account has a minimal role with no access to customer or business data, so it shows the personal screens only: home, my tasks, my clock-in badge and profile. Sign out with the sign-out icon in the menu at the top ("התנתקות"). Accounts are not created in the app: staff accounts are opened by the management of the venue, and a customer area exists once the venue issues vouchers to a phone number. Vouchers are redeemed in person at the venue; nothing is sold inside the app.
+On the first screen tap the purple tile on the left ("צוות"). Enter the phone number 0500000003 and the password. The demo staff account has a minimal role with no access to customer or business data, so it shows the personal screens only: home, my tasks, my clock-in badge and profile. Sign out from the menu at the top ("התנתקות"). Accounts are not created in the app: the venue opens staff accounts and issues vouchers to customers. Nothing is sold inside the app.
 ```

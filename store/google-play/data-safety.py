@@ -3,7 +3,8 @@
 # נשאר שלה. קובץ הדוגמה: הקישור "download a sample CSV" בדף העזרה
 # support.google.com/googleplay/android-developer/answer/10787469
 # הרצה: python store/google-play/data-safety.py <קובץ הדוגמה שהורד>
-# לא נוסה מול ייבוא אמיתי: אחרי הייבוא עוברים על מסך הסיכום מול forms.md.
+# יובא ב-8.12.2026 ונבדק מול מסך הסיכום. גוגל מוסיפה שאלות לתבנית: ייבוא שנדחה =
+# קובץ דוגמה חדש מהחשבון (הכפתור בחלון הייבוא) ותשובות לשאלות החדשות כאן.
 import csv
 import io
 import os
@@ -28,7 +29,14 @@ TYPES = {
 answers = {
     ('PSL_DATA_COLLECTION_COLLECTS_PERSONAL_DATA', ''): 'TRUE',
     ('PSL_DATA_COLLECTION_ENCRYPTED_IN_TRANSIT', ''): 'TRUE',
-    ('PSL_DATA_COLLECTION_USER_REQUEST_DELETE', ''): 'TRUE',
+    # התבנית שהייתה בחשבון ב-8.12.2026: אין יצירת חשבון באפליקציה, מחיקה לפי בקשה בעמוד
+    # הפרטיות, וכניסה בחשבון שנפתח מחוץ לאפליקציה (צוות: מקום העבודה; לקוח: הטלפון)
+    ('PSL_SUPPORTED_ACCOUNT_CREATION_METHODS', 'PSL_ACM_NONE'): 'TRUE',
+    ('PSL_SUPPORT_DATA_DELETION_BY_USER', 'DATA_DELETION_YES'): 'TRUE',
+    ('PSL_DATA_DELETION_URL', ''): 'https://atb-os.all4fun.co.il/privacy',
+    ('PSL_HAS_OUTSIDE_APP_ACCOUNTS', ''): 'TRUE',
+    ('PSL_OUTSIDE_APP_ACCOUNT_TYPES', 'PSL_LOGIN_THROUGH_EMPLOYMENT_OR_ENTERPRISE_ACCOUNT'): 'TRUE',
+    ('PSL_OUTSIDE_APP_ACCOUNT_TYPES', 'PSL_LOGIN_WITH_OUTSIDE_APP_ID'): 'TRUE',
 }
 for t, (group, control, purposes) in TYPES.items():
     use = 'PSL_DATA_USAGE_RESPONSES:' + t + ':'
