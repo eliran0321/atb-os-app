@@ -1,0 +1,98 @@
+apply plugin: 'com.android.application'
+
+// The upload key lives outside the repository: a file next to it says where the key store
+// is and how it opens (storeFile, storePassword, keyAlias, keyPassword, one "name=value" a
+// line). The values are read as they are written: a Windows path has backslashes, which a
+// Java properties reader would take for escapes. Without the file the release build comes
+// out unsigned, and the debug build is as usual.
+def uploadPath = System.getenv('ATB_UPLOAD_PROPERTIES') ?: "${System.getProperty('user.home')}/.atb-app-keys/upload.properties"
+def upload = [:]
+if (file(uploadPath).exists()) {
+    file(uploadPath).eachLine { line ->
+        def at = line.indexOf('=')
+        if (at > 0 && !line.startsWith('#')) {
+            upload[line.substring(0, at).trim()] = line.substring(at + 1).trim()
+        }
+    }
+}
+
+android {
+    namespace = "il.co.all4fun.atb"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "il.co.all4fun.atb"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        // 1 (1.0.0) was the Trusted Web Activity that went to the store on 16.12.2026.
+        versionCode 2
+        versionName "1.1.0"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        release {
+            if (upload.storeFile) {
+                def keyStore = new File(upload.storeFile)
+                // A bare file name is next to the file that names it.
+                storeFile keyStore.isAbsolute() ? keyStore : new File(file(uploadPath).parentFile, upload.storeFile)
+                storePassword upload.storePassword
+                keyAlias upload.keyAlias
+                keyPassword upload.keyPassword
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (upload.storeFile) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation "androidx.webkit:webkit:$androidxWebkitVersion"
+    implementation "androidx.biometric:biometric:$androidxBiometricVersion"
+    implementation "androidx.browser:browser:$androidxBrowserVersion"
+    // To ask whether push is set up in this build (ShellPush).
+    implementation "com.google.firebase:firebase-messaging:$firebaseMessagingVersion"
+    implementation project(':capacitor-android')
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+// Push needs the file that Firebase gives for this app (google-services.json). Like the
+// upload key it lives outside the repository, in the keys folder, and the build takes it
+// from there. With it the app registers for push; without it the app says that push is
+// not set up, and a release is refused: it would reach the store with no notifications.
+def pushSettings = new File(System.getenv('ATB_GOOGLE_SERVICES') ?: "${System.getProperty('user.home')}/.atb-app-keys/google-services.json")
+def servicesJSON = file('google-services.json')
+if (pushSettings.exists()) {
+    servicesJSON.bytes = pushSettings.bytes
+}
+if (servicesJSON.exists()) {
+    apply plugin: 'com.google.gms.google-services'
+} else {
+    logger.warn('google-services.json not found: this build has no push notifications')
+    tasks.matching { it.name in ['assembleRelease', 'bundleRelease'] }.configureEach {
+        doFirst {
+            throw new GradleException("No push settings: put google-services.json in the keys folder (${pushSettings})")
+        }
+    }
+}

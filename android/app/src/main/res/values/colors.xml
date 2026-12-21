@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The ink of the system's top bar, and its purple. -->
+    <color name="ink">#2A1247</color>
+    <color name="brand">#7C3AED</color>
+</resources>

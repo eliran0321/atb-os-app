@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Only in a test build: it may talk to a server on this computer over plain http
+    (MainActivity.shellConfig, "atbServer"). The build for the store has none of this.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:usesCleartextTraffic="true" />
+</manifest>
