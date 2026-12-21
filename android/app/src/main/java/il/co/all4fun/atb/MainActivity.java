@@ -1,11 +1,14 @@
 package il.co.all4fun.atb;
 
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.graphics.Color;
 import android.net.Uri;
 import android.net.http.SslError;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -96,11 +99,29 @@ public class MainActivity extends BridgeActivity {
         coverLaunch();
         goBackInThePage();
         offlineOnBadCertificate();
+        pushChannel();
 
         // The phone closed the app while it was in the background, and the user is back: the
         // page they were on, as a browser does, and not the opening page.
         String page = savedInstanceState == null ? null : savedInstanceState.getString(PAGE);
         if (page != null && !page.equals(bridge.getAppUrl()) && ours(Uri.parse(page))) bridge.getWebView().loadUrl(page);
+    }
+
+    /**
+     * The group that the notifications of the system belong to (Android 8 and up): with a
+     * sound, and peeking over whatever is on the screen, like a banner on the iPhone. The
+     * group that the push library makes by itself only sounds. The manifest names this one
+     * as the default, so the server does not name a group at all. Whoever changes it in the
+     * settings of the phone keeps their choice: making a group that exists changes nothing.
+     */
+    private void pushChannel() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        NotificationChannel channel = new NotificationChannel(
+            getString(R.string.push_channel_id),
+            getString(R.string.push_channel_name),
+            NotificationManager.IMPORTANCE_HIGH
+        );
+        getSystemService(NotificationManager.class).createNotificationChannel(channel);
     }
 
     @Override

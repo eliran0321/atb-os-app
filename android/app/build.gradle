@@ -69,7 +69,7 @@ dependencies {
     implementation "androidx.webkit:webkit:$androidxWebkitVersion"
     implementation "androidx.biometric:biometric:$androidxBiometricVersion"
     implementation "androidx.browser:browser:$androidxBrowserVersion"
-    // Only to ask whether push is set up in this build (ShellPush).
+    // To ask whether push is set up in this build (ShellPush).
     implementation "com.google.firebase:firebase-messaging:$firebaseMessagingVersion"
     implementation project(':capacitor-android')
     implementation project(':capacitor-cordova-android-plugins')
@@ -77,13 +77,22 @@ dependencies {
 
 apply from: 'capacitor.build.gradle'
 
-// Push needs the file that Firebase gives for this app. It is not in the repository:
-// with it the build registers for push, without it the app says that push is not set up.
-try {
-    def servicesJSON = file('google-services.json')
-    if (servicesJSON.text) {
-        apply plugin: 'com.google.gms.google-services'
+// Push needs the file that Firebase gives for this app (google-services.json). Like the
+// upload key it lives outside the repository, in the keys folder, and the build takes it
+// from there. With it the app registers for push; without it the app says that push is
+// not set up, and a release is refused: it would reach the store with no notifications.
+def pushSettings = new File(System.getenv('ATB_GOOGLE_SERVICES') ?: "${System.getProperty('user.home')}/.atb-app-keys/google-services.json")
+def servicesJSON = file('google-services.json')
+if (pushSettings.exists()) {
+    servicesJSON.bytes = pushSettings.bytes
+}
+if (servicesJSON.exists()) {
+    apply plugin: 'com.google.gms.google-services'
+} else {
+    logger.warn('google-services.json not found: this build has no push notifications')
+    tasks.matching { it.name in ['assembleRelease', 'bundleRelease'] }.configureEach {
+        doFirst {
+            throw new GradleException("No push settings: put google-services.json in the keys folder (${pushSettings})")
+        }
     }
-} catch(Exception e) {
-    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
 }
