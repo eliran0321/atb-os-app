@@ -12,6 +12,11 @@
     "backgroundColor": "#2a1247",
     "appendUserAgent": "ATBApp ATBCover"
   },
+  "android": {
+    "backgroundColor": "#2a1247",
+    "appendUserAgent": "ATBApp ATBCover",
+    "zoomEnabled": true
+  },
   "plugins": {
     "PushNotifications": {
       "presentationOptions": ["badge", "sound", "alert"]

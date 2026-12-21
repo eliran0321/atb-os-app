@@ -1,0 +1,46 @@
+// Top-level build file where you can add configuration options common to all sub-projects/modules.
+
+buildscript {
+
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.13.0'
+        classpath 'com.google.gms:google-services:4.4.4'
+
+        // NOTE: Do not place your application dependencies here; they belong
+        // in the individual module build.gradle files
+    }
+}
+
+apply from: "variables.gradle"
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+// Capacitor's modules ask for Java 21 class files. A machine with an older JDK builds
+// them as Java 17 instead: the sources use nothing newer, and Android runs neither
+// format as it is. With JDK 21 and up nothing here applies. If a Capacitor update starts
+// to use newer syntax, this build fails on its first file and the answer is JDK 21.
+if (!JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_21)) {
+    subprojects {
+        afterEvaluate { project ->
+            if (project.extensions.findByName('android') != null) {
+                project.android.compileOptions {
+                    sourceCompatibility JavaVersion.VERSION_17
+                    targetCompatibility JavaVersion.VERSION_17
+                }
+            }
+        }
+    }
+}
+
+task clean(type: Delete) {
+    delete rootProject.buildDir
+}

@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ATB-OS</string>
+    <string name="title_activity_main">ATB-OS</string>
+    <string name="package_name">il.co.all4fun.atb</string>
+    <string name="custom_url_scheme">il.co.all4fun.atb</string>
+    <!-- The name of the notifications group in the phone's settings (the push library asks for it by this name). -->
+    <string name="fcm_fallback_notification_channel_label">התראות</string>
+    <!-- The face or finger prompt (BiometricKeyPlugin). -->
+    <string name="sign_in_prompt_title">כניסה למערכת</string>
+    <string name="sign_in_prompt_cancel">ביטול</string>
+</resources>

@@ -1,0 +1,24 @@
+ext {
+    // Android 7.1 and up. Capacitor itself runs on 7.0 (24), but a phone on 7.0 does not know
+    // the root certificate that the address of the system is signed under (ISRG Root X1,
+    // trusted from 7.1.1), so there the app could only show the offline page.
+    minSdkVersion = 25
+    compileSdkVersion = 36
+    targetSdkVersion = 36
+    androidxActivityVersion = '1.11.0'
+    androidxAppCompatVersion = '1.7.1'
+    androidxCoordinatorLayoutVersion = '1.3.0'
+    androidxCoreVersion = '1.17.0'
+    androidxFragmentVersion = '1.8.9'
+    coreSplashScreenVersion = '1.2.0'
+    androidxWebkitVersion = '1.14.0'
+    junitVersion = '4.13.2'
+    androidxJunitVersion = '1.3.0'
+    androidxEspressoCoreVersion = '3.7.0'
+    cordovaAndroidVersion = '14.0.1'
+    // The shell's own: the face or finger prompt, the browser sheet of another service,
+    // and the version of the push library that the push plugin builds against.
+    androidxBiometricVersion = '1.1.0'
+    androidxBrowserVersion = '1.8.0'
+    firebaseMessagingVersion = '25.0.1'
+}

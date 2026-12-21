@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The icon of the app as it is in the store since version 1.0.0: the picture with the logo
+    fills the whole icon. What a launcher shows past its edges when it tilts or stretches an
+    icon is the same ink, so no other color shows around it.
+-->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background>
+        <layer-list>
+            <item android:drawable="@color/ink" />
+            <item
+                android:drawable="@mipmap/ic_maskable"
+                android:bottom="8.5dp"
+                android:left="8.5dp"
+                android:right="8.5dp"
+                android:top="8.5dp" />
+        </layer-list>
+    </background>
+    <foreground android:drawable="@android:color/transparent" />
+</adaptive-icon>
