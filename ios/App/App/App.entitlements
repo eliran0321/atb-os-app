@@ -7,6 +7,7 @@
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>webcredentials:atb-os.all4fun.co.il</string>
+		<string>applinks:atb-os.all4fun.co.il</string>
 	</array>
 </dict>
 </plist>

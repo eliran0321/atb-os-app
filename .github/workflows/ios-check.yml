@@ -113,18 +113,56 @@ jobs:
           echo "PAD=$(pick 'iPad' '11-inch')" >> "$GITHUB_ENV"
           echo "BIGPAD=$(pick 'iPad' '13-inch')" >> "$GITHUB_ENV"
 
+      # חתימה מקומית ("-"): בלי חתימה הקובץ App.entitlements לא נכנס לאפליקציה, והמכשיר
+      # לא יודע שהקישורים של המערכת שלה. בסימולטור הם נקראים ישר מהאתר (mode=developer)
+      # ולא רק מהעותק של אפל, שמתעדכן באיחור
       - name: Build for the simulator
         run: |
           set -o pipefail
           test -n "$PHONE"
+          /usr/libexec/PlistBuddy -c "Add :com.apple.developer.associated-domains: string applinks:atb-os.all4fun.co.il?mode=developer" ios/App/App/App.entitlements
           xcodebuild build \
             -project ios/App/App.xcodeproj \
             -scheme App \
             -configuration Debug \
             -destination "platform=iOS Simulator,id=$PHONE" \
             -derivedDataPath "$RUNNER_TEMP/sim" \
-            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY=- \
             2>&1 | tee "$RUNNER_TEMP/sim.log" | xcbeautify --quiet
+
+      # לחיצה על קישור מחוץ לאפליקציה (הודעת הקוד בוואטסאפ): היא נפתחת על הקישור, גם
+      # כשהייתה סגורה וגם כשהייתה ברקע, ולא ספארי ולא דף "אין חיבור". הקישור כאן לא
+      # תקף, ולכן מה שרואים הוא מסך הכניסה של הלקוחות עם "הקישור כבר לא בתוקף"
+      - name: Open a link of the system
+        timeout-minutes: 12
+        run: |
+          APP=$(find "$RUNNER_TEMP/sim/Build/Products" -maxdepth 2 -name 'App.app' | head -1)
+          test -d "$APP"
+          mkdir -p link
+          codesign -d --entitlements - "$APP" > link/entitlements.txt 2>&1 || true
+          xcrun simctl boot "$PHONE" || true
+          xcrun simctl bootstatus "$PHONE" -b
+          xcrun simctl install "$PHONE" "$APP"
+          # המכשיר מביא את רשימת הקישורים של האתר אחרי ההתקנה
+          sleep 40
+          LINK="https://atb-os.all4fun.co.il/v/in?t=00000000000000000000000000000000"
+          xcrun simctl openurl "$PHONE" "$LINK"
+          sleep 30
+          xcrun simctl io "$PHONE" screenshot link/1-closed.png
+          xcrun simctl openurl "$PHONE" "https://www.apple.com"
+          sleep 12
+          xcrun simctl openurl "$PHONE" "$LINK"
+          sleep 20
+          xcrun simctl io "$PHONE" screenshot link/2-background.png
+          xcrun simctl spawn "$PHONE" log show --last 4m --style compact --predicate 'process == "swcd"' > link/swcd.log 2>&1 || true
+
+      - name: Keep what the link opened
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: link
+          path: link
+          if-no-files-found: warn
 
       # -curtainWait מחזיק את הפריים הראשון ו-curtainHold את המסך כולו (SceneDelegate.swift),
       # כדי שהפתיחה תיכנס לצילומים: הפריים הראשון, המסך המלא, ואז הדף של המערכת

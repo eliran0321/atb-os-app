@@ -12,11 +12,14 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
 
+        let screen = MainViewController()
         window = UIWindow(windowScene: windowScene)
-        window?.rootViewController = MainViewController()
+        window?.rootViewController = screen
         window?.makeKeyAndVisible()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
+        // The app was closed, and a tap on a link of the system opened it.
+        for activity in connectionOptions.userActivities { screen.open(activity) }
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
@@ -25,6 +28,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
         SceneDelegateProxy.shared.scene(scene, continue: userActivity)
+        (window?.rootViewController as? MainViewController)?.open(userActivity)
     }
 }
 
@@ -34,6 +38,7 @@ class MainViewController: CAPBridgeViewController {
     /// The ink of the top bar of the system (#2a1247).
     private let ink = UIColor(red: 42 / 255, green: 18 / 255, blue: 71 / 255, alpha: 1)
     private var windowOpener: SameAppWindowOpener?
+    private var loadKeeper: CutOffLoadKeeper?
 
     // The curtain over the first seconds (LaunchCurtain below), and when it goes.
     private var curtain: LaunchCurtain?
@@ -184,6 +189,25 @@ class MainViewController: CAPBridgeViewController {
             windowOpener = opener
             webView.uiDelegate = opener
         }
+
+        // A page that gives way to another one is not a failure (open below).
+        if let original = webView.navigationDelegate {
+            let keeper = CutOffLoadKeeper(original: original)
+            loadKeeper = keeper
+            webView.navigationDelegate = keeper
+        }
+    }
+
+    /// A link of the system that was tapped outside the app (the message with the sign-in
+    /// code, in WhatsApp) opens here, where the session is, and not in Safari. Which links
+    /// come here is written on the site, and changes without a new build: `applinks` in
+    /// /.well-known/apple-app-site-association (src/lib/app-links.ts of the system).
+    func open(_ activity: NSUserActivity) {
+        guard activity.activityType == NSUserActivityTypeBrowsingWeb,
+              let link = activity.webpageURL,
+              let home = bridge?.config.serverURL,
+              link.scheme == home.scheme, link.host == home.host else { return }
+        webView?.load(URLRequest(url: link))
     }
 
     override func viewDidLoad() {
@@ -709,6 +733,46 @@ extension SameAppWindowOpener: WKUIDelegate {
             UIApplication.shared.open(url, options: [:], completionHandler: nil)
         }
         return nil
+    }
+}
+
+/// Stands in front of the navigation delegate of Capacitor and keeps one thing from it: a
+/// load that was cut off because another one took its place. Capacitor shows the offline
+/// page for every load that did not end, and a link that opens the app always cuts off the
+/// opening page. Everything else is forwarded to Capacitor untouched.
+final class CutOffLoadKeeper: NSObject {
+    private weak var original: WKNavigationDelegate?
+
+    init(original: WKNavigationDelegate) {
+        self.original = original
+        super.init()
+    }
+
+    override func responds(to aSelector: Selector!) -> Bool {
+        if super.responds(to: aSelector) { return true }
+        return original?.responds(to: aSelector) ?? false
+    }
+
+    override func forwardingTarget(for aSelector: Selector!) -> Any? {
+        return original
+    }
+
+    fileprivate static func cutOff(_ error: Error) -> Bool {
+        let error = error as NSError
+        return error.domain == NSURLErrorDomain && error.code == NSURLErrorCancelled
+    }
+}
+
+// As above: only these two run on the main actor.
+extension CutOffLoadKeeper: WKNavigationDelegate {
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        if Self.cutOff(error) { return }
+        original?.webView?(webView, didFailProvisionalNavigation: navigation, withError: error)
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        if Self.cutOff(error) { return }
+        original?.webView?(webView, didFail: navigation, withError: error)
     }
 }
 
