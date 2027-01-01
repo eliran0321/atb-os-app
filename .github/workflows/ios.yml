@@ -68,9 +68,13 @@ jobs:
             cp "$RUNNER_TEMP/appstore.mobileprovision" "$dir/"
           done
 
+      # הגרסה נכתבת פעם אחת, ב-capacitor.config.json (ATBVersion): המערכת קוראת אותה
+      # מסוכן המשתמש, ולפיה אומרת למי שיש לו ישנה שיש חדשה בחנות
       - name: Archive
         run: |
           set -o pipefail
+          VERSION=$(node -p "require('./capacitor.config.json').ios.appendUserAgent.split('ATBVersion/')[1]")
+          test -n "$VERSION"
           xcodebuild archive \
             -project ios/App/App.xcodeproj \
             -scheme App \
@@ -78,6 +82,7 @@ jobs:
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/App.xcarchive" \
             CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            MARKETING_VERSION="$VERSION" \
             2>&1 | tee "$RUNNER_TEMP/archive.log" | xcbeautify --quiet
 
       - name: Show the end of the build log

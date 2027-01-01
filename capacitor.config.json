@@ -10,11 +10,11 @@
   "ios": {
     "contentInset": "always",
     "backgroundColor": "#2a1247",
-    "appendUserAgent": "ATBApp ATBCover"
+    "appendUserAgent": "ATBApp ATBCover ATBVersion/1.1.0"
   },
   "android": {
     "backgroundColor": "#2a1247",
-    "appendUserAgent": "ATBApp ATBCover",
+    "appendUserAgent": "ATBApp ATBCover ATBVersion/1.1.0",
     "zoomEnabled": true
   },
   "plugins": {

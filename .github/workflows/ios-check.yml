@@ -130,9 +130,10 @@ jobs:
             CODE_SIGN_IDENTITY=- \
             2>&1 | tee "$RUNNER_TEMP/sim.log" | xcbeautify --quiet
 
-      # לחיצה על קישור מחוץ לאפליקציה (הודעת הקוד בוואטסאפ): היא נפתחת על הקישור, גם
-      # כשהייתה סגורה וגם כשהייתה ברקע, ולא ספארי ולא דף "אין חיבור". הקישור כאן לא
-      # תקף, ולכן מה שרואים הוא מסך הכניסה של הלקוחות עם "הקישור כבר לא בתוקף"
+      # לחיצה על קישור מחוץ לאפליקציה (הודעה בוואטסאפ): היא נפתחת על הקישור, גם כשהייתה
+      # סגורה וגם כשהייתה ברקע, ולא ספארי ולא דף "אין חיבור". כל קישור של המערכת, ולא
+      # רק זה של הקוד: סגורה - עמוד בלי תפריט, שבראשו "חזרה"; ברקע - הקישור שנשלח למי
+      # שכותב "שובר", ומי שלא מחובר רואה בו את הכניסה
       - name: Open a link of the system
         timeout-minutes: 12
         run: |
@@ -145,13 +146,12 @@ jobs:
           xcrun simctl install "$PHONE" "$APP"
           # המכשיר מביא את רשימת הקישורים של האתר אחרי ההתקנה
           sleep 40
-          LINK="https://atb-os.all4fun.co.il/v/in?t=00000000000000000000000000000000"
-          xcrun simctl openurl "$PHONE" "$LINK"
+          xcrun simctl openurl "$PHONE" "https://atb-os.all4fun.co.il/privacy"
           sleep 30
           xcrun simctl io "$PHONE" screenshot link/1-closed.png
           xcrun simctl openurl "$PHONE" "https://www.apple.com"
           sleep 12
-          xcrun simctl openurl "$PHONE" "$LINK"
+          xcrun simctl openurl "$PHONE" "https://atb-os.all4fun.co.il/v"
           sleep 20
           xcrun simctl io "$PHONE" screenshot link/2-background.png
           xcrun simctl spawn "$PHONE" log show --last 4m --style compact --predicate 'process == "swcd"' > link/swcd.log 2>&1 || true
