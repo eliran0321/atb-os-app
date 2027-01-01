@@ -144,10 +144,17 @@ jobs:
           xcrun simctl boot "$PHONE" || true
           xcrun simctl bootstatus "$PHONE" -b
           xcrun simctl install "$PHONE" "$APP"
-          # המכשיר מביא את רשימת הקישורים של האתר אחרי ההתקנה
-          sleep 40
-          xcrun simctl openurl "$PHONE" "https://atb-os.all4fun.co.il/privacy"
-          sleep 30
+          # המכשיר מביא את רשימת הקישורים של האתר אחרי ההתקנה, ובמכונה עמוסה זה לוקח
+          # יותר מדקה. עד אז הקישור נפתח בספארי: מנסים עד שהאפליקציה הסגורה עולה ממנו,
+          # ואם היא לא עולה הבדיקה נכשלת
+          running() { xcrun simctl spawn "$PHONE" launchctl list | grep -q 'UIKitApplication:il.co.all4fun.atb'; }
+          for try in $(seq 1 12); do
+            xcrun simctl openurl "$PHONE" "https://atb-os.all4fun.co.il/privacy"
+            sleep 15
+            if running; then echo "the link opened the app on try $try"; break; fi
+          done
+          running
+          sleep 20
           xcrun simctl io "$PHONE" screenshot link/1-closed.png
           xcrun simctl openurl "$PHONE" "https://www.apple.com"
           sleep 12
